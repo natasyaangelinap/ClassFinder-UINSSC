@@ -25,7 +25,7 @@ export default function MyReports() {
   return (
     <section className="panel">
       <div className="sectionhead">
-        <div><h2>Status laporan saya</h2><p>Pantau laporan yang Anda kirim dan tanggapan admin.</p></div>
+        <div><h2>Status laporan saya</h2><p>Pantau laporan yang Anda kirim. Setiap laporan otomatis terverifikasi saat dikirim.</p></div>
         {state.status === 'ready' && <span className="tag">{state.reports.length} laporan</span>}
       </div>
       {state.status === 'loading' && <SkeletonRows rows={3} />}

@@ -85,3 +85,8 @@ scripts/        seed generator, uji RLS, cek kontras
 ## 8. Keterbatasan yang diketahui
 
 Belum ada: uji E2E browser, rate-limit selain bawaan Supabase, balasan mahasiswa pada status "Perlu informasi" (mahasiswa membuat laporan baru). CSP belum pernah diuji di browser nyata. Rincian di `DEFECT-AUDIT.md`.
+
+
+## Perubahan: verifikasi otomatis laporan
+
+Untuk database yang sudah terpasang, jalankan `supabase/004_auto_verify_reports.sql` di Supabase SQL Editor. Laporan baru langsung berstatus `verified` saat dikirim oleh trigger database, tanpa verifikasi admin. Status ini berarti laporan diterima sistem, bukan konfirmasi faktual bahwa ruang kosong. Laporan lama tidak diubah. Untuk instalasi baru, skema `001_schema_and_rls.sql` sudah memakai logic ini.

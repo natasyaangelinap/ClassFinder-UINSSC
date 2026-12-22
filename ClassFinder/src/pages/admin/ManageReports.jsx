@@ -60,7 +60,7 @@ export default function ManageReports() {
   const { handleApiError } = useAuth()
   const toast = useToast()
   const [state, setState] = useState({ status: 'loading', reports: [], error: '' })
-  const [filter, setFilter] = useState('pending')
+  const [filter, setFilter] = useState('all')
   const [review, setReview] = useState(null)
 
   const load = useCallback(async () => {
@@ -82,7 +82,7 @@ export default function ManageReports() {
   return (
     <section className="panel">
       <div className="sectionhead">
-        <div><h2>Antrean verifikasi laporan</h2><p>Tinjau laporan mahasiswa dan tetapkan status tindak lanjut.</p></div>
+        <div><h2>Pemantauan laporan ruang</h2><p>Laporan mahasiswa terverifikasi otomatis saat dikirim. Admin dapat memantau laporan dan menindaklanjuti laporan bermasalah.</p></div>
         {state.status === 'ready' && <span className="tag">{state.reports.length} laporan</span>}
       </div>
       <div className="tabs" role="tablist" aria-label="Filter status laporan">

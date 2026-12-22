@@ -119,7 +119,7 @@ select t.run('tanggal laporan di luar jendela 30 hari ditolak', 'aaaaaaaa-0000-0
   $$insert into public.reports (user_id,room,report_date,start_time,end_time,reason) values ('aaaaaaaa-0000-0000-0000-000000000003','E104',current_date+400,'08:00','09:00','Lainnya')$$, 'err');
 select t.run('alasan di luar daftar ditolak', 'aaaaaaaa-0000-0000-0000-000000000003', 'authenticated',
   $$insert into public.reports (user_id,room,report_date,start_time,end_time,reason) values ('aaaaaaaa-0000-0000-0000-000000000003','E104',current_date,'08:00','09:00','<img onerror=x>')$$, 'err');
-select t.run('mahasiswa A membaca laporannya sendiri (1)', 'aaaaaaaa-0000-0000-0000-000000000003', 'authenticated', $$select * from public.reports$$, 'rows=1');
+select t.run('laporan baru otomatis verified tanpa reviewer', null, 'postgres',\n  $$select 1/(select count(*) from public.reports where user_id='aaaaaaaa-0000-0000-0000-000000000003' and status='verified' and reviewed_by is null and reviewed_at is null)$$, 'ok');\nselect t.run('mahasiswa A membaca laporannya sendiri (1)', 'aaaaaaaa-0000-0000-0000-000000000003', 'authenticated', $$select * from public.reports$$, 'rows=1');
 select t.run('mahasiswa B TIDAK melihat laporan mahasiswa A (0)', 'aaaaaaaa-0000-0000-0000-000000000002', 'authenticated', $$select * from public.reports$$, 'rows=0');
 select t.run('anon tidak bisa membaca laporan', null, 'anon', $$select * from public.reports$$, 'err');
 select t.run('admin melihat semua laporan', 'aaaaaaaa-0000-0000-0000-000000000001', 'authenticated', $$select * from public.reports$$, 'rows=1');
@@ -134,25 +134,9 @@ select t.run('status laporan tetap pending setelah serangan', null, 'postgres',
   $$select 1/(select (count(*)=1)::int from public.reports where status='pending' and reviewed_by is null)$$, 'ok');
 select t.run('admin TIDAK bisa mengubah isi laporan', 'aaaaaaaa-0000-0000-0000-000000000001', 'authenticated', $$update public.reports set room='X'$$, 'err');
 select t.run('admin TIDAK bisa menghapus laporan', 'aaaaaaaa-0000-0000-0000-000000000001', 'authenticated', $$delete from public.reports$$, 'err');
-select t.run('admin: need_info tanpa catatan ditolak', 'aaaaaaaa-0000-0000-0000-000000000001', 'authenticated', $$update public.reports set status='need_info'$$, 'err');
-select t.run('admin: need_info dengan catatan', 'aaaaaaaa-0000-0000-0000-000000000001', 'authenticated', $$update public.reports set status='need_info', admin_note='Mohon sebutkan jam pengamatan'$$, 'rows=1');
-select t.run('reviewed_by & reviewed_at terisi otomatis', null, 'postgres',
-  $$select 1/(select count(*) from public.reports where reviewed_by='aaaaaaaa-0000-0000-0000-000000000001' and reviewed_at is not null)$$, 'ok');
-select t.run('admin: need_info -> pending ditolak', 'aaaaaaaa-0000-0000-0000-000000000001', 'authenticated', $$update public.reports set status='pending'$$, 'err');
-select t.run('admin: need_info -> verified', 'aaaaaaaa-0000-0000-0000-000000000001', 'authenticated', $$update public.reports set status='verified'$$, 'rows=1');
-select t.run('admin: status final (verified) tidak bisa diubah lagi', 'aaaaaaaa-0000-0000-0000-000000000001', 'authenticated', $$update public.reports set status='rejected', admin_note='salah klik'$$, 'err');
-select t.run('admin: catatan pada status final juga tidak bisa diubah', 'aaaaaaaa-0000-0000-0000-000000000001', 'authenticated', $$update public.reports set admin_note='edit'$$, 'err');
-select t.run('setelah ditolak, laporan sama boleh dikirim ulang', 'aaaaaaaa-0000-0000-0000-000000000003', 'authenticated',
-  $$insert into public.reports (user_id,room,report_date,start_time,end_time,reason) values ('aaaaaaaa-0000-0000-0000-000000000003','E105',current_date,'10:00','11:00','Lainnya')$$, 'rows=1');
-select t.run('admin menolak dengan catatan', 'aaaaaaaa-0000-0000-0000-000000000001', 'authenticated', $$update public.reports set status='rejected', admin_note='Ruang sedang dipakai kegiatan' where room='E105'$$, 'rows=1');
-select t.run('kirim ulang laporan yang sudah ditolak (index parsial)', 'aaaaaaaa-0000-0000-0000-000000000003', 'authenticated',
-  $$insert into public.reports (user_id,room,report_date,start_time,end_time,reason) values ('aaaaaaaa-0000-0000-0000-000000000003','E105',current_date,'10:00','11:00','Lainnya')$$, 'rows=1');
--- batas 20 laporan pending (Budi sudah punya 1 pending E105; isi sampai 20)
-select t.run('batas laporan pending: 19 tambahan diterima', 'aaaaaaaa-0000-0000-0000-000000000003', 'authenticated',
-  $$insert into public.reports (user_id,room,report_date,start_time,end_time,reason)
-    select 'aaaaaaaa-0000-0000-0000-000000000003','RM'||g,current_date,'08:00','09:00','Lainnya' from generate_series(1,19) g$$, 'rows=19');
-select t.run('batas laporan pending: ke-21 ditolak', 'aaaaaaaa-0000-0000-0000-000000000003', 'authenticated',
-  $$insert into public.reports (user_id,room,report_date,start_time,end_time,reason) values ('aaaaaaaa-0000-0000-0000-000000000003','OVER',current_date,'08:00','09:00','Lainnya')$$, 'err');
+-- Laporan baru berstatus verified otomatis dan tidak memerlukan aksi admin.
+select t.run('admin tidak mengubah laporan verified otomatis', 'aaaaaaaa-0000-0000-0000-000000000001', 'authenticated',
+  $$update public.reports set status='rejected', admin_note='uji'$$, 'err');
 
 select t.run('laporan dengan nama ruang fiktif ditolak (validasi di DB)', 'aaaaaaaa-0000-0000-0000-000000000003', 'authenticated',
   $$insert into public.reports (user_id,room,report_date,start_time,end_time,reason) values ('aaaaaaaa-0000-0000-0000-000000000003','RUANG-FIKTIF',current_date,'10:00','11:00','Lainnya')$$, 'err');

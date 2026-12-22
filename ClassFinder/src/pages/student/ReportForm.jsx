@@ -33,7 +33,7 @@ export default function ReportForm() {
     try {
       await createReport(user.id, form)
       setForm(initial); setDone(true)
-      toast('Laporan berhasil dikirim.')
+      toast('Laporan berhasil dikirim dan otomatis terverifikasi.')
     } catch (err) {
       handleApiError(err)
       const code = err instanceof ApiError ? err.original?.code : ''
@@ -49,8 +49,8 @@ export default function ReportForm() {
   return (
     <section className="panel">
       <h2>Laporkan ruang yang diduga kosong</h2>
-      <p>Isi laporan berdasarkan pengamatan. Laporan bukan konfirmasi resmi ruang kosong dan akan diperiksa admin.</p>
-      {done && <Notice tone="success">Laporan terkirim. Pantau statusnya di <Link to="/app/my-reports">Status laporan saya</Link>.</Notice>}
+      <p>Isi laporan berdasarkan pengamatan. Setelah dikirim, laporan langsung berstatus terverifikasi secara otomatis; status ini bukan konfirmasi resmi bahwa ruang benar-benar kosong.</p>
+      {done && <Notice tone="success">Laporan terkirim dan otomatis terverifikasi. Pantau statusnya di <Link to="/app/my-reports">Status laporan saya</Link>.</Notice>}
       {formError && <Notice tone="error">{formError}</Notice>}
       <form className="reportform" onSubmit={submit} noValidate>
         <Field label="Ruang" error={errors.room}>
@@ -70,7 +70,7 @@ export default function ReportForm() {
         <Field label="Keterangan tambahan" error={errors.detail} className="wide" hint={`${form.detail.length}/1000`}>
           <textarea value={form.detail} onChange={set('detail')} maxLength={1000} placeholder="Contoh: ruang terlihat kosong saat pengecekan…" />
         </Field>
-        <div className="wide disclaimer">Laporan tersimpan di server dan hanya dapat dilihat oleh Anda dan admin.</div>
+        <div className="wide disclaimer">Laporan otomatis terverifikasi setelah dikirim dan dapat dipantau di halaman Status laporan saya.</div>
         <button className="primary" type="submit" disabled={busy}><PlusCircle size={17} aria-hidden="true" /> {busy ? 'Mengirim…' : 'Kirim laporan'}</button>
       </form>
     </section>

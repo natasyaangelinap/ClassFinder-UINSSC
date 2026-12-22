@@ -71,7 +71,7 @@ export default function Shell({ variant, nav, subtitle }) {
             </div>
           </header>
           <Outlet />
-          <footer><span>© 2026 ClassFinder Campus Space</span><span>Data jadwal berasal dari PDF sumber — periksa PDF untuk kepastian.</span></footer>
+          <footer><span>© 2026 ClassFinder Campus Space</span><span></span></footer>
         </main>
       </div>
     </DataProvider>

@@ -51,7 +51,7 @@ create table if not exists public.reports (
                  'Informasi jadwal kemungkinan berubah',
                  'Lainnya')),
   detail       text check (char_length(detail) <= 1000),
-  status       text not null default 'pending' check (status in ('pending','verified','need_info','rejected')),
+  status       text not null default 'verified' check (status in ('pending','verified','need_info','rejected')),
   admin_note   text check (char_length(admin_note) <= 1000),
   reviewed_by  uuid references auth.users (id) on delete set null,
   reviewed_at  timestamptz,
@@ -151,7 +151,7 @@ begin
 end;
 $$;
 
--- Validasi saat laporan dibuat: jendela tanggal wajar + batas laporan menunggu.
+-- Validasi saat laporan dibuat: jendela tanggal wajar + ruang terdaftar. Laporan langsung terverifikasi otomatis.
 create or replace function public.guard_report_insert()
 returns trigger
 language plpgsql
@@ -266,7 +266,7 @@ grant insert                         on public.class_groups to authenticated;
 grant select, insert, update, delete on public.schedules    to authenticated;
 
 grant select                         on public.reports      to authenticated;
--- kolom status/admin_note/reviewed_* sengaja tidak bisa diisi saat INSERT
+-- status/admin_note/reviewed_* tidak bisa diisi klien; trigger menetapkan status verified otomatis
 grant insert (user_id, room, report_date, start_time, end_time, reason, detail)
                                      on public.reports      to authenticated;
 grant update (status, admin_note)    on public.reports      to authenticated;

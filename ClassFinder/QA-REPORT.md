@@ -55,3 +55,10 @@ Tampilan visual di desktop/tablet/mobile, overflow horizontal sebenarnya, animas
 6. Uji manual di HP (≤ 390 px): tidak ada geser horizontal, drawer menu bekerja, modal terbaca.
 7. Uji lupa password: klik "Lupa password?", buka tautan dari email, ganti password, login ulang.
 8. Setelah deploy: buka Console browser dan pastikan tidak ada pelanggaran CSP; refresh pada `/admin/reports`; cek Redirect URL email verifikasi mengarah ke domain Vercel.
+
+
+## Perubahan logic laporan — verifikasi otomatis
+
+Source diperbarui agar laporan baru langsung berstatus `verified` saat insert melalui trigger database. RLS insert policy disesuaikan, form mahasiswa menjelaskan verifikasi otomatis, dan halaman admin menjadi pemantauan laporan (filter default Semua), bukan antrean verifikasi. `reviewed_by` dan `reviewed_at` tetap NULL untuk laporan otomatis agar tidak mengklaim ada review admin. Status otomatis berarti diterima sistem, bukan bukti ruang kosong.
+
+Untuk database Supabase yang sudah berjalan, jalankan `supabase/004_auto_verify_reports.sql`. Uji otomatis dan uji pada Supabase nyata perlu dijalankan ulang setelah migration ini; hasil QA sebelumnya tidak otomatis berlaku untuk perubahan terbaru.
